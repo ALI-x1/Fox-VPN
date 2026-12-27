@@ -402,7 +402,10 @@ class LocalSocks5Server(
             val cause = tunnelResult.exceptionOrNull()
 
             val declinedByEdge = shouldRememberRefusal(cause)
-            if (declinedByEdge) rememberUnreachable(targetKey, targetPort)
+            // مقصد IPv6 که تایم‌اوت داد در حالی که سشن زنده است: چند ثانیه بعد هم همین‌طور می‌شود؛ زود رد کن تا برنامه سریع سراغ IPv4 برود
+            val timedOutIpv6 = cause is UpstreamConnectTimeoutException &&
+                literal is java.net.Inet6Address && usedSession.isConnected
+            if (declinedByEdge || timedOutIpv6) rememberUnreachable(targetKey, targetPort)
 
             recordUpstreamFailure(targetKey, cause, declinedByEdge = declinedByEdge)
 
