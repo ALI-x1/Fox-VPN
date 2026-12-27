@@ -53,7 +53,9 @@ import com.vauth.foxyvpn.vpn.upstream.UpstreamSession
 import com.vauth.foxyvpn.widget.QuickConnectWidgetProvider
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.TimeoutCancellationException
@@ -71,6 +73,9 @@ import kotlinx.coroutines.withTimeoutOrNull
 
 private const val TAG = "FoxyVpnService"
 private const val CONNECT_TIMEOUT_MS = 20_000L
+
+/** سقف کل تازه‌سازی توکن؛ مستقل از تایم‌اوت وصل‌شدن. */
+private const val TOKEN_REFRESH_TOTAL_TIMEOUT_MS = 60_000L
 private const val SERVER_LIST_FETCH_TIMEOUT_MS = 15_000L
 
 private const val UPSTREAM_WATCHDOG_INTERVAL_MS = 2_000L
@@ -160,6 +165,9 @@ class FoxyVpnService : VpnService() {
      */
     private val renewalNudge = Channel<Unit>(Channel.CONFLATED)
 
+    /** شبکه برگشت/صفحه روشن شد: صبر بین تلاش‌های وصل‌شدنِ دوباره را قطع کن و همین حالا امتحان کن. */
+    private val reconnectNudge = Channel<Unit>(Channel.CONFLATED)
+
     private var wakeLock: PowerManager.WakeLock? = null
     private var wifiLock: WifiManager.WifiLock? = null
 
@@ -199,10 +207,14 @@ class FoxyVpnService : VpnService() {
         override fun onAvailable(network: Network) {
             reportUnderlyingNetwork(network)
             renewalNudge.trySend(Unit)
+            reconnectNudge.trySend(Unit)
         }
 
         override fun onCapabilitiesChanged(network: Network, capabilities: NetworkCapabilities) {
             reportUnderlyingNetwork(network, capabilities)
+            if (capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)) {
+                reconnectNudge.trySend(Unit)
+            }
         }
 
         override fun onLost(network: Network) {
@@ -284,6 +296,7 @@ class FoxyVpnService : VpnService() {
                 upstreamSession?.probeNow()
                 renewalNudge.trySend(Unit)
             }
+            reconnectNudge.trySend(Unit)
         }
     }
 
@@ -1063,6 +1076,8 @@ class FoxyVpnService : VpnService() {
                     }
 
                     AppLogger.w(TAG, "upstream tunnel is down; attempting to reconnect")
+                    // فقط نشانه‌هایی که «در حین صبرِ بعدی» برسند حساب می‌شوند، نه نشانه‌های کهنه
+                    while (reconnectNudge.tryReceive().isSuccess) { /* drain */ }
                     runCatching { current?.close() }
                     statusLabel = tr("Reconnecting\u2026")
                     updateNotification(statusLabel)
@@ -1100,7 +1115,9 @@ class FoxyVpnService : VpnService() {
                                     "(capped at ${RECONNECT_BACKOFF_CAP_MS / 1_000}s between attempts)",
                             )
                         }
-                        delay(fullJitterBackoffMs(consecutiveFailures - 1, RECONNECT_BACKOFF_BASE_MS, RECONNECT_BACKOFF_CAP_MS))
+                        val backoffMs = fullJitterBackoffMs(consecutiveFailures - 1, RECONNECT_BACKOFF_BASE_MS, RECONNECT_BACKOFF_CAP_MS)
+                        val nudged = withTimeoutOrNull(backoffMs) { reconnectNudge.receive() } != null
+                        if (nudged) AppLogger.i(TAG, "network or screen event during reconnect backoff; retrying now")
                         continue
                     }
 
@@ -1197,15 +1214,27 @@ class FoxyVpnService : VpnService() {
         return EdgeAddressResolver.resolve(host, dohEndpointAddresses)
     }
 
+    // تازه‌سازی توکن مستقل از تایم‌اوتِ وصل‌شدن اجرا می‌شود: اگر کند بود و تلاشِ وصل‌شدن لغو شد، همین کار ادامه می‌دهد
+    // و تلاش بعدی به همان کار می‌پیوندد (قبلاً هر بار از صفر شروع و دوباره لغو می‌شد).
+    private val tokenRefreshScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private var tokenRefreshJob: Deferred<RuntimeAuth?>? = null
+
     private suspend fun renewAccessToken(tokenStore: TokenStore): RuntimeAuth? {
-        val attempt = runCatching { FxaAuthRepository(tokenStore).refreshAccessToken() }
-        val failure = attempt.exceptionOrNull()
-        if (failure is CancellationException) throw failure
-        if (failure != null) {
-            AppLogger.w(TAG, "renewing the account's access token failed", failure)
-            return null
+        val job = synchronized(this) {
+            tokenRefreshJob?.takeIf { it.isActive } ?: tokenRefreshScope.async {
+                val attempt = runCatching {
+                    withTimeout(TOKEN_REFRESH_TOTAL_TIMEOUT_MS) { FxaAuthRepository(tokenStore).refreshAccessToken() }
+                }
+                val failure = attempt.exceptionOrNull()
+                if (failure != null) {
+                    AppLogger.w(TAG, "renewing the account's access token failed", failure)
+                    null
+                } else {
+                    attempt.getOrNull()
+                }
+            }.also { tokenRefreshJob = it }
         }
-        return attempt.getOrNull()
+        return job.await()
     }
 
     private fun friendlyErrorMessage(error: Throwable): String = when (error) {
