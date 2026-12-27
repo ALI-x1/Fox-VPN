@@ -327,9 +327,9 @@ class FxaAuthRepository(
                 val req = Request.Builder().url("https://oauth.accounts.firefox.com/v1/token").firefoxOauthProfile(ua)
                     .post(bytes.toRequestBody(jsonType)).build()
                 val quick = ControlPlaneHttp.client.newBuilder()
-                    .connectTimeout(10, java.util.concurrent.TimeUnit.SECONDS)
-                    .readTimeout(12, java.util.concurrent.TimeUnit.SECONDS)
-                    .callTimeout(14, java.util.concurrent.TimeUnit.SECONDS).build()
+                    .connectTimeout(6, java.util.concurrent.TimeUnit.SECONDS)
+                    .readTimeout(8, java.util.concurrent.TimeUnit.SECONDS)
+                    .callTimeout(9, java.util.concurrent.TimeUnit.SECONDS).build()
                 val (code, text) = quick.newCall(req).execute().use { it.code to it.body?.string().orEmpty() }
                 lastDiag = "oauth-host HTTP $code"
                 LoginTrace.log("refresh: oauth-host ($ua) HTTP $code")
@@ -347,7 +347,8 @@ class FxaAuthRepository(
             } catch (e: Exception) {
                 lastDiag = "oauth-host " + (e.message ?: e.javaClass.simpleName).take(60)
                 LoginTrace.log("refresh: oauth-host ($ua) error: " + lastDiag)
-                continue
+                // خطای شبکه/تایم‌اوت به UA ربطی ندارد؛ UA دوم همان‌قدر معطل می‌کند. برو سراغ مسیر بعدی.
+                break
             }
         }
         null
