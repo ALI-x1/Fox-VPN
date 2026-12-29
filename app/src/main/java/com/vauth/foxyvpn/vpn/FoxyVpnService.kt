@@ -57,6 +57,7 @@ import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.delay
@@ -65,6 +66,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.channels.Channel
@@ -410,6 +412,7 @@ class FoxyVpnService : VpnService() {
                 stopSelf()
                 return START_NOT_STICKY
             }
+            _reconnecting.value = false
             _state.value = ConnectionState.CONNECTING
             runCatching {
                 com.vauth.foxyvpn.data.AppliedConfig.fingerprint =
@@ -476,12 +479,19 @@ class FoxyVpnService : VpnService() {
         releaseWakeLocks()
 
         val doomed = detachResources()
+        // پورت‌های محلی همین حالا آزاد شوند: وقتی VPN دیگری وصل می‌شود سرویس فوراً نابود می‌شود
+        // و اگر منتظر کوروتین بمانیم، پورت ۱۰۸۰ باز می‌ماند و اتصال بعدی EADDRINUSE می‌دهد
+        runBlocking(Dispatchers.IO) { stopLocalServers(doomed) }
+        val rest = SessionResources(doomed.tunFd, null, null, doomed.upstreamSession)
 
-        scope.launch {
+        // NonCancellable: scope.cancel() در onDestroy نباید آزادسازی منابع را لغو کند
+        scope.launch(NonCancellable) {
             opMutex.withLock {
 
                 val stillOurs = connectionGeneration == endedGeneration
-                releaseResources(doomed, stopNativeTunnel = stillOurs)
+                // اگر سرویس تازه‌ای ساخته شده، تونل نِیتیوِ او را متوقف نکن
+                val noNewer = instance == null || instance === this@FoxyVpnService
+                releaseResources(rest, stopNativeTunnel = stillOurs && noNewer)
 
                 if (stillOurs && _state.value == ConnectionState.DISCONNECTED) {
                     stopSelf()
@@ -730,7 +740,7 @@ class FoxyVpnService : VpnService() {
                     on
                 },
             )
-            socks.start()
+            startWithBindRetry { socks.start() }
             socksServer = socks
 
             if (httpProxyEnabled) {
@@ -741,7 +751,7 @@ class FoxyVpnService : VpnService() {
                 ) {
                     onUpstreamSessionUnhealthy()
                 }
-                http.start()
+                startWithBindRetry { http.start() }
                 httpProxyServer = http
             }
             ensureGenerationCurrent(myGeneration)
@@ -1049,6 +1059,7 @@ class FoxyVpnService : VpnService() {
                     }
                     val current = upstreamSession
                     if (current != null && current.isConnected) {
+                        _reconnecting.value = false
                         if (consecutiveFailures > 0 || waitingForNetwork) {
                             AppLogger.i(TAG, "upstream tunnel is healthy again")
                             _lastError.value = null
@@ -1061,6 +1072,7 @@ class FoxyVpnService : VpnService() {
                     }
 
                     if (!hasUsableNetwork()) {
+                        _reconnecting.value = true
                         if (!waitingForNetwork) {
                             AppLogger.i(TAG, "no usable network; holding the session and waiting for connectivity")
                             waitingForNetwork = true
@@ -1079,6 +1091,7 @@ class FoxyVpnService : VpnService() {
                     // فقط نشانه‌هایی که «در حین صبرِ بعدی» برسند حساب می‌شوند، نه نشانه‌های کهنه
                     while (reconnectNudge.tryReceive().isSuccess) { /* drain */ }
                     runCatching { current?.close() }
+                    _reconnecting.value = true
                     statusLabel = tr("Reconnecting\u2026")
                     updateNotification(statusLabel)
 
@@ -1128,6 +1141,7 @@ class FoxyVpnService : VpnService() {
                         return@launch
                     }
                     upstreamSession = fresh
+                    _reconnecting.value = false
                     consecutiveFailures = 0
                     _lastError.value = null
 
@@ -1262,7 +1276,7 @@ class FoxyVpnService : VpnService() {
             AppLogger.i(TAG, "establishTun: dns=mapdns (${HevSocks5TunnelConfig.MAPDNS_ADDRESS}), resolved on-device")
         }
         return Builder()
-            .setSession("Fox-VPN")
+            .setSession("Noor VPN")
             .addAddress(HevSocks5TunnelConfig.TUN_ADDRESS, 32)
             .addRoute("0.0.0.0", 0)
             .apply {
@@ -1338,12 +1352,33 @@ class FoxyVpnService : VpnService() {
     private fun releaseResources(resources: SessionResources, stopNativeTunnel: Boolean) {
         if (resources.isEmpty && !stopNativeTunnel) return
         if (stopNativeTunnel) {
-            runCatching { HevSocks5Tunnel.stop() }.onFailure { AppLogger.w(TAG, "error stopping tun2socks tunnel", it) }
+            // توقف هم‌زمان از دو ترد می‌تواند کد نِیتیو را کرش دهد
+            synchronized(HevSocks5Tunnel) {
+                runCatching { HevSocks5Tunnel.stop() }.onFailure { AppLogger.w(TAG, "error stopping tun2socks tunnel", it) }
+            }
         }
-        runCatching { resources.socksServer?.stop() }.onFailure { AppLogger.w(TAG, "error stopping local SOCKS5 server", it) }
-        runCatching { resources.httpProxyServer?.stop() }.onFailure { AppLogger.w(TAG, "error stopping local HTTP proxy server", it) }
+        stopLocalServers(resources)
         runCatching { resources.upstreamSession?.close() }.onFailure { AppLogger.w(TAG, "error closing upstream session", it) }
         runCatching { resources.tunFd?.close() }.onFailure { AppLogger.w(TAG, "error closing TUN interface", it) }
+    }
+
+    private fun stopLocalServers(resources: SessionResources) {
+        runCatching { resources.socksServer?.stop() }.onFailure { AppLogger.w(TAG, "error stopping local SOCKS5 server", it) }
+        runCatching { resources.httpProxyServer?.stop() }.onFailure { AppLogger.w(TAG, "error stopping local HTTP proxy server", it) }
+    }
+
+    /** پورت محلی ممکن است چند لحظه هنوز اشغال باشد؛ قبل از خطا دادن چند بار دوباره امتحان می‌کنیم. */
+    private suspend fun startWithBindRetry(start: () -> Unit) {
+        repeat(5) {
+            try {
+                start()
+                return
+            } catch (e: java.net.BindException) {
+                AppLogger.w(TAG, "local proxy port still busy; retrying: ${e.message}")
+                delay(600L)
+            }
+        }
+        start()
     }
 
     /** شبکه‌های VPN فعال و صاحبشان (uid/نام بسته)؛ برای پیدا کردن برنامه‌ای که اجازه‌ی VPN را می‌گیرد. */
@@ -1418,7 +1453,7 @@ class FoxyVpnService : VpnService() {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         val builder = NotificationCompat.Builder(this, FoxyVpnApp.VPN_NOTIFICATION_CHANNEL_ID)
-            .setContentTitle("Fox-VPN")
+            .setContentTitle("Noor VPN")
             .setContentText(text)
             .setSmallIcon(R.drawable.ic_fox_mono)
             .setContentIntent(openIntent)
@@ -1471,6 +1506,10 @@ class FoxyVpnService : VpnService() {
 
         private val _state = MutableStateFlow(ConnectionState.DISCONNECTED)
         val state: StateFlow<ConnectionState> = _state
+
+        /** تونل وسط کار قطع شده و داره دوباره وصل می‌شه (state همچنان CONNECTED می‌مونه). فقط برای نمایش. */
+        private val _reconnecting = MutableStateFlow(false)
+        val reconnecting: StateFlow<Boolean> = _reconnecting
 
         private val _lastError = MutableStateFlow<String?>(null)
         val lastError: StateFlow<String?> = _lastError
