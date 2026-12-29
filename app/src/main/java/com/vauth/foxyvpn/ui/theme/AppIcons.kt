@@ -244,7 +244,7 @@ fun AppIconPickerSection(unlocked: Boolean = true, onLocked: () -> Unit = {}) {
             }
         }
         Text(
-            text = tr("Tap an icon to apply it. Fox-VPN moves to the background and keeps running."),
+            text = tr("Tap an icon to apply it. Noor VPN moves to the background and keeps running."),
             style = MaterialTheme.typography.bodySmall,
             color = c.textSecondary,
             modifier = Modifier.padding(horizontal = 4.dp),

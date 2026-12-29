@@ -158,7 +158,7 @@ fun FoxyVpnTheme(
     ) {
         MaterialExpressiveTheme(
             colorScheme = colorScheme,
-            typography = FoxyTypography,
+            typography = foxyTypography(com.vauth.foxyvpn.i18n.Lang.isFa),
             motionScheme = MotionScheme.expressive(),
             content = { ThemeTransitionHost(content) },
         )
