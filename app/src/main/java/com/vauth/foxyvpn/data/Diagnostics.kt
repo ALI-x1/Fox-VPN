@@ -119,7 +119,7 @@ object Diagnostics {
             else -> tr("Everything looks fine. If it still fails, send the report to support.")
         }
         val report = buildString {
-            appendLine("Fox-VPN ${BuildConfig.VERSION_NAME} · android ${android.os.Build.VERSION.SDK_INT} · ${android.os.Build.MODEL}")
+            appendLine("Noor VPN ${BuildConfig.VERSION_NAME} · android ${android.os.Build.VERSION.SDK_INT} · ${android.os.Build.MODEL}")
             items.forEach { appendLine((if (it.level == 0) "OK " else if (it.level == 1) "WARN " else "FAIL ") + it.title + ": " + it.detail) }
             appendLine("skew: ${skewSec}s")
         }

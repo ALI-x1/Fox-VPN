@@ -34,7 +34,7 @@ object ConnectTrace {
     private fun snapshot(ctx: Context): String {
         val sb = StringBuilder()
         val fmt = SimpleDateFormat("yyyy-MM-dd HH:mm:ss Z", Locale.US)
-        sb.append("Fox-VPN ").append(BuildConfig.VERSION_NAME).append(" | Android ").append(Build.VERSION.RELEASE)
+        sb.append("Noor VPN ").append(BuildConfig.VERSION_NAME).append(" | Android ").append(Build.VERSION.RELEASE)
             .append(" (SDK ").append(Build.VERSION.SDK_INT).append(") | ").append(Build.MANUFACTURER).append(' ').append(Build.MODEL).append('\n')
         sb.append("phone time: ").append(fmt.format(Date())).append(" | tz ").append(java.util.TimeZone.getDefault().id).append('\n')
         val cm = ctx.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
