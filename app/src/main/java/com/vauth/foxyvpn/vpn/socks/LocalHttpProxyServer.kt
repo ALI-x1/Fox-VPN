@@ -257,7 +257,7 @@ class LocalHttpProxyServer(
             unauthenticatedSession = null
         }
 
-        val response = "HTTP/1.1 200 Connection Established\r\nProxy-Agent: FoxyVPN\r\n\r\n"
+        val response = "HTTP/1.1 200 Connection Established\r\nProxy-Agent: NoorVPN\r\n\r\n"
         output.write(response.toByteArray(Charsets.US_ASCII))
         output.flush()
 
