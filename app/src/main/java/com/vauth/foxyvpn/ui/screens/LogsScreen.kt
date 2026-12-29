@@ -60,7 +60,7 @@ private enum class LogFilter(val label: String, val levels: Set<LogLevel>) {
 private suspend fun writeLogFile(context: Context): File = withContext(Dispatchers.IO) {
     val dir = File(context.cacheDir, "logs").apply { mkdirs() }
     val stamp = SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date())
-    val file = File(dir, "foxyvpn-logs-$stamp.txt")
+    val file = File(dir, "noorvpn-logs-$stamp.txt")
     file.writeText(AppLogger.exportAsText())
     file
 }
@@ -114,7 +114,7 @@ fun LogsScreen(onBack: () -> Unit) {
                                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                             }
                             context.startActivity(
-                                Intent.createChooser(shareIntent, tr("Save or send Fox-VPN logs")).apply {
+                                Intent.createChooser(shareIntent, tr("Save or send Noor VPN logs")).apply {
                                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                                 },
                             )
@@ -124,7 +124,7 @@ fun LogsScreen(onBack: () -> Unit) {
                     }
                     IconButton(onClick = {
                         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                        clipboard.setPrimaryClip(ClipData.newPlainText("Fox-VPN logs", AppLogger.exportAsText()))
+                        clipboard.setPrimaryClip(ClipData.newPlainText("Noor VPN logs", AppLogger.exportAsText()))
                     }) {
                         Icon(Icons.Filled.ContentCopy, contentDescription = tr("Copy logs"))
                     }

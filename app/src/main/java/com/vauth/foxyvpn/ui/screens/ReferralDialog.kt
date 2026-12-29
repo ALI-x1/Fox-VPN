@@ -167,7 +167,7 @@ fun ReferralDialog(onDismiss: () -> Unit) {
                                 Toast.makeText(context, tr("Copied"), Toast.LENGTH_SHORT).show()
                             })
                             PlanButton(tr("Share"), c, Modifier.weight(1f), onClick = {
-                                val text = trf("Try Fox-VPN! Install the app, open Settings → Invite friends and enter my code %s. We both get free extra days.", i.refCode)
+                                val text = trf("Try Noor VPN! Install the app, open Settings → Invite friends and enter my code %s. We both get free extra days.", i.refCode)
                                 val send = Intent(Intent.ACTION_SEND).apply { type = "text/plain"; putExtra(Intent.EXTRA_TEXT, text) }
                                 runCatching { context.startActivity(Intent.createChooser(send, tr("Invite friends")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
                                     .onFailure { Toast.makeText(context, text, Toast.LENGTH_LONG).show() }
@@ -196,7 +196,7 @@ fun ReferralDialog(onDismiss: () -> Unit) {
                     ) {
                         Text(tr("How it works"), color = c.textPrimary, fontWeight = FontWeight.Black, fontSize = 15.sp)
                         StepLine(c, 1, tr("Share your code with a friend."))
-                        StepLine(c, 2, tr("They install Fox-VPN, open Settings → Invite friends and enter your code."))
+                        StepLine(c, 2, tr("They install Noor VPN, open Settings → Invite friends and enter your code."))
                         StepLine(c, 3, tr("You both get free days right away."))
                     }
                     // کد دوست

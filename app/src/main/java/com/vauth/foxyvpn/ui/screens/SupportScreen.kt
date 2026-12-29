@@ -112,7 +112,7 @@ internal fun copyText(context: Context, text: String, label: String) {
 internal fun supportInfo(context: Context): String {
     val plan = LicenseState.status.value?.plan ?: "-"
     val dev = RedeemClient(context).deviceId.take(8)
-    return "Fox-VPN ${BuildConfig.VERSION_NAME} · plan: $plan · device: $dev"
+    return "Noor VPN ${BuildConfig.VERSION_NAME} · plan: $plan · device: $dev"
 }
 
 /** یک گزینه‌ی ارتباط/پرداخت با آیکون مخصوص خودش. [enabled] = false یعنی هنوز آدرسش گذاشته نشده («به‌زودی»). */
@@ -229,7 +229,7 @@ fun SupportScreen(onBack: () -> Unit, onOpenPlans: () -> Unit = {}) {
     val context = LocalContext.current
     val c = LocalFoxExtras.current
     val cfg by rememberPlanConfig()
-    val msg = "Hi, I need help with Fox-VPN.\n${supportInfo(context)}"
+    val msg = "Hi, I need help with Noor VPN.\n${supportInfo(context)}"
     Scaffold(containerColor = Color.Transparent) { padding ->
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(c.bgTop, c.bgBottom)))) {
             Column(
@@ -274,7 +274,7 @@ fun PurchaseScreen(planKey: String, discountCode: String = "", onBack: () -> Uni
     val ct = cfg.contacts
     val cur = ct.cur.ifBlank { tr("Toman") }
     val code = discountCode.trim()
-    val msg = "Hi, I want to get the ${planKey.uppercase()} plan on Fox-VPN." +
+    val msg = "Hi, I want to get the ${planKey.uppercase()} plan on Noor VPN." +
         (if (code.isNotEmpty()) "\nDiscount code: $code" else "") + "\n${supportInfo(context)}"
 
     Scaffold(containerColor = Color.Transparent) { padding ->

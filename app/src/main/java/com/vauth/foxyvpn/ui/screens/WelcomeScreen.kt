@@ -197,7 +197,7 @@ fun WelcomeScreen(upgrade: Boolean = false, onContinue: () -> Unit) {
             )
             Spacer(Modifier.height(10.dp))
             Text(
-                if (upgrade) trf("You're now on %s", tr(planName)) else tr("Welcome to Fox-VPN. Let's get you connected."),
+                if (upgrade) trf("You're now on %s", tr(planName)) else tr("Welcome to Noor VPN. Let's get you connected."),
                 color = c.textPrimary, fontSize = 18.sp, fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center, modifier = Modifier.alpha(textAlpha),
             )

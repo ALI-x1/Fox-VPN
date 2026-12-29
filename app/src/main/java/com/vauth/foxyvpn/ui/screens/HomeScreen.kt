@@ -322,6 +322,8 @@ fun HomeScreen(
     onOpenSupport: () -> Unit = {},
 ) {
     val state by FoxyVpnService.state.collectAsState()
+    val reconnectingFlag by FoxyVpnService.reconnecting.collectAsState()
+    val reconnecting = reconnectingFlag && state == ConnectionState.CONNECTED
     val selectedProxy by app.proxyStateStore.selectedProxyFlow.collectAsState()
     val lastError by FoxyVpnService.lastError.collectAsState()
 
@@ -671,6 +673,18 @@ fun HomeScreen(
         if (previousState == ConnectionState.CONNECTING && state == ConnectionState.CONNECTED) hapticSuccess(view)
         previousState = state
     }
+    // موج کوتاه لحظه‌ی وصل شدن (و وصل شدنِ دوباره)
+    val connectBurst = remember { androidx.compose.animation.core.Animatable(0f) }
+    var wasLive by remember { mutableStateOf(state == ConnectionState.CONNECTED && !reconnecting) }
+    LaunchedEffect(state, reconnecting) {
+        val live = state == ConnectionState.CONNECTED && !reconnecting
+        val justConnected = live && !wasLive
+        wasLive = live
+        if (justConnected) {
+            connectBurst.snapTo(0f)
+            connectBurst.animateTo(1f, tween(750, easing = LinearOutSlowInEasing))
+        }
+    }
     // دلیل خطا: با ✕ بسته می‌شه؛ خطای جدید (متن متفاوت) دوباره نشون داده می‌شه
     var dismissedError by remember { mutableStateOf<String?>(null) }
     val visibleError = lastError?.takeIf { it.isNotBlank() && it != dismissedError }
@@ -697,7 +711,7 @@ fun HomeScreen(
         if (state == ConnectionState.CONNECTING) dismissedError = null
     }
     val targetRingColor = when (state) {
-        ConnectionState.CONNECTED -> statusColors.connected
+        ConnectionState.CONNECTED -> if (reconnecting) statusColors.connecting else statusColors.connected
         ConnectionState.CONNECTING -> statusColors.connecting
         ConnectionState.DISCONNECTED -> if (block != null) MaterialTheme.colorScheme.error else c.accent
     }
@@ -767,16 +781,24 @@ fun HomeScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Row(modifier = Modifier.weight(1f, fill = false), verticalAlignment = Alignment.CenterVertically) {
-                            Image(
-                                painter = painterResource(id = R.drawable.ic_fox_logo),
-                                contentDescription = null,
-                                modifier = Modifier.size(42.dp)
-                            )
+                            Box {
+                                Image(
+                                    painter = painterResource(id = R.drawable.ic_fox_logo),
+                                    contentDescription = null,
+                                    modifier = Modifier.size(42.dp)
+                                )
+                                StatusDot(
+                                    color = ringColor,
+                                    border = c.bgTop,
+                                    breathing = isForeground && (state == ConnectionState.CONNECTING || reconnecting),
+                                    modifier = Modifier.align(Alignment.BottomEnd),
+                                )
+                            }
                             Spacer(Modifier.width(12.dp))
                             Column {
                                 Text(
                                     text = buildAnnotatedString {
-                                        withStyle(SpanStyle(color = c.textPrimary)) { append("FOX-") }
+                                        withStyle(SpanStyle(color = c.textPrimary)) { append("NOOR ") }
                                         withStyle(SpanStyle(color = c.accent)) { append("VPN") }
                                     },
                                     fontSize = 26.sp,
@@ -787,7 +809,7 @@ fun HomeScreen(
                                     text = tr("Secure & Private"),
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = c.textSecondary,
-                                    letterSpacing = 1.sp
+                                    letterSpacing = if (com.vauth.foxyvpn.i18n.Lang.isFa) 0.sp else 1.sp
                                 )
                             }
                         }
@@ -879,22 +901,22 @@ fun HomeScreen(
                                                 // قطع: خاکستری · در حال اتصال: نارنجی · وصل: سبز
                                                 when (state) {
                                                     ConnectionState.DISCONNECTED -> c.textSecondary.copy(alpha = 0.45f)
-                                                    ConnectionState.CONNECTING -> Color(0xFFFF9F1C)
-                                                    ConnectionState.CONNECTED -> Color(0xFF2ECC71)
+                                                    ConnectionState.CONNECTING -> statusColors.connecting
+                                                    ConnectionState.CONNECTED -> if (reconnecting) statusColors.connecting else statusColors.connected
                                                 }
                                             )
                                     )
                                     Spacer(Modifier.width(8.dp))
-                                    Crossfade(targetState = state, animationSpec = tween(300), label = "status-label") { st ->
+                                    Crossfade(targetState = state to reconnecting, animationSpec = tween(300), label = "status-label") { (st, again) ->
                                         Text(
                                             text = when (st) {
-                                                ConnectionState.CONNECTED -> tr("CONNECTED")
+                                                ConnectionState.CONNECTED -> if (again) tr("RECONNECTING…") else tr("CONNECTED")
                                                 ConnectionState.CONNECTING -> tr("CONNECTING…")
                                                 ConnectionState.DISCONNECTED -> if (block != null) tr("LOCKED") else tr("READY TO CONNECT")
                                             },
                                             style = MaterialTheme.typography.labelLarge,
                                             fontWeight = FontWeight.Medium,
-                                            letterSpacing = 1.sp,
+                                            letterSpacing = if (com.vauth.foxyvpn.i18n.Lang.isFa) 0.sp else 1.sp,
                                             color = c.textSecondary
                                         )
                                     }
@@ -978,7 +1000,7 @@ fun HomeScreen(
                                     text = if (state == ConnectionState.DISCONNECTED) tr("YOUR LOCATION") else tr("SERVER LOCATION"),
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.Bold,
-                                    letterSpacing = 1.sp,
+                                    letterSpacing = if (com.vauth.foxyvpn.i18n.Lang.isFa) 0.sp else 1.sp,
                                     color = c.textSecondary,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
@@ -1065,6 +1087,8 @@ fun HomeScreen(
                         animate = isForeground,
                         entryPop = buttonPop,
                         entryBurst = buttonBurst,
+                        reconnecting = reconnecting,
+                        connectBurst = connectBurst.asState(),
                     )
                 }
 
@@ -1108,6 +1132,8 @@ private fun ConnectButton(
     animate: Boolean = true,
     entryPop: State<Float>,
     entryBurst: State<Float>,
+    reconnecting: Boolean = false,
+    connectBurst: State<Float>,
 ) {
     // همه‌ی اندازه‌ها نسبت به size هستن (نسبت‌ها همون طراحی قبلی با size = 250)
     val buttonSize = size * 0.824f
@@ -1182,6 +1208,24 @@ private fun ConnectButton(
                     .border(2.dp, ringColor, CircleShape)
             )
 
+            // موج وصل شدن: یک بار از لبه‌ی دکمه پخش و محو می‌شه
+            Box(
+                modifier = Modifier
+                    .size(buttonSize)
+                    .graphicsLayer {
+                        val p = connectBurst.value
+                        if (p <= 0f || p >= 1f) {
+                            alpha = 0f
+                        } else {
+                            val sc = 1f + 0.45f * p
+                            scaleX = sc
+                            scaleY = sc
+                            alpha = (1f - p) * 0.85f
+                        }
+                    }
+                    .border(3.dp, ringColor, CircleShape)
+            )
+
             // دکمه اصلی
             Box(
                 modifier = Modifier
@@ -1220,13 +1264,60 @@ private fun ConnectButton(
                         maxLines = 1,
                         fontSize = (size.value * 0.072f).sp,
                         fontWeight = FontWeight.Bold,
-                        letterSpacing = (size.value * 0.016f).sp,
+                        letterSpacing = if (com.vauth.foxyvpn.i18n.Lang.isFa) 0.sp else (size.value * 0.016f).sp,
                         color = labelColor
                     )
                 }
             }
+
+            // قوس چرخان دور دکمه، فقط موقع وصل شدن / وصل شدن دوباره
+            if (animate && (connecting || reconnecting)) ConnectingArc(size = size * 0.868f, color = ringColor)
         }
     }
+}
+
+@Composable
+private fun ConnectingArc(size: Dp, color: Color) {
+    val spin = rememberInfiniteTransition(label = "arc").animateFloat(
+        initialValue = 0f,
+        targetValue = 360f,
+        animationSpec = infiniteRepeatable(tween(1100, easing = androidx.compose.animation.core.LinearEasing), RepeatMode.Restart),
+        label = "arc-angle",
+    )
+    androidx.compose.foundation.Canvas(
+        modifier = Modifier.size(size).graphicsLayer { rotationZ = spin.value },
+    ) {
+        drawArc(
+            brush = Brush.sweepGradient(0f to Color.Transparent, 0.28f to color, 1f to color),
+            startAngle = 0f,
+            sweepAngle = 100f,
+            useCenter = false,
+            style = androidx.compose.ui.graphics.drawscope.Stroke(width = 4.dp.toPx(), cap = androidx.compose.ui.graphics.StrokeCap.Round),
+        )
+    }
+}
+
+/** دایره‌ی وضعیت کنار لوگو، با رنگ‌های خود تم؛ موقع وصل شدن نفس می‌کشه. */
+@Composable
+private fun StatusDot(color: Color, border: Color, breathing: Boolean, modifier: Modifier = Modifier) {
+    val pulse: State<Float>? = if (breathing) {
+        rememberInfiniteTransition(label = "dot").animateFloat(
+            initialValue = 0.75f,
+            targetValue = 1.2f,
+            animationSpec = infiniteRepeatable(tween(700, easing = FastOutSlowInEasing), RepeatMode.Reverse),
+            label = "dot-scale",
+        )
+    } else null
+    Box(
+        modifier
+            .size(14.dp)
+            .graphicsLayer { val k = pulse?.value ?: 1f; scaleX = k; scaleY = k }
+            .clip(CircleShape)
+            .background(border)
+            .padding(2.5.dp)
+            .clip(CircleShape)
+            .background(color)
+    )
 }
 
 /**
@@ -1335,7 +1426,7 @@ private fun SpeedCard(
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelMedium,
-                letterSpacing = 1.sp,
+                letterSpacing = if (com.vauth.foxyvpn.i18n.Lang.isFa) 0.sp else 1.sp,
                 color = colors.textSecondary
             )
             Text(
@@ -1520,7 +1611,7 @@ private fun PingPill(
                 text = "---",
                 fontSize = 20.sp,
                 fontWeight = FontWeight.ExtraBold,
-                letterSpacing = 1.sp,
+                letterSpacing = if (com.vauth.foxyvpn.i18n.Lang.isFa) 0.sp else 1.sp,
                 color = color,
                 maxLines = 1
             )
@@ -1602,7 +1693,7 @@ private fun TrafficColumn(
                 text = label,
                 fontSize = 11.sp,
                 fontWeight = FontWeight.Bold,
-                letterSpacing = 1.sp,
+                letterSpacing = if (com.vauth.foxyvpn.i18n.Lang.isFa) 0.sp else 1.sp,
                 color = c.textSecondary,
                 maxLines = 1
             )
@@ -1688,7 +1779,7 @@ private fun ChangeServerButton(c: FoxExtras, onClick: () -> Unit) {
             text = tr("CHANGE"),
             fontSize = 11.sp,
             fontWeight = FontWeight.ExtraBold,
-            letterSpacing = 0.8.sp,
+            letterSpacing = if (com.vauth.foxyvpn.i18n.Lang.isFa) 0.sp else 0.8.sp,
             color = Color.White,
             maxLines = 1
         )

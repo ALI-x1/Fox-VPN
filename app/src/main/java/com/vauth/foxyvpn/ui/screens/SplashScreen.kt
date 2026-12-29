@@ -38,6 +38,8 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.ui.unit.sp
 import com.vauth.foxyvpn.R
 import com.vauth.foxyvpn.data.FxaAuthRepository
@@ -134,10 +136,10 @@ fun SplashScreen(
 
             Spacer(Modifier.height(20.dp))
 
-            // «FOX-VPN» مثل هدر هوم‌اسکرین
+            // «NOOR VPN» مثل هدر هوم‌اسکرین
             Text(
                 text = buildAnnotatedString {
-                    withStyle(SpanStyle(color = c.textPrimary)) { append("FOX-") }
+                    withStyle(SpanStyle(color = c.textPrimary)) { append("NOOR ") }
                     withStyle(SpanStyle(color = c.accent)) { append("VPN") }
                 },
                 fontSize = 38.sp,
@@ -158,5 +160,18 @@ fun SplashScreen(
                 color = c.accent,
             )
         }
+
+        // شعار پایین صفحه
+        Text(
+            text = "‏نور بر تاریکی پیروز است",
+            style = MaterialTheme.typography.bodyLarge,
+            color = c.textSecondary,
+            letterSpacing = 0.sp,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .navigationBarsPadding()
+                .padding(bottom = 40.dp)
+                .graphicsLayer { alpha = enter.value },
+        )
     }
 }

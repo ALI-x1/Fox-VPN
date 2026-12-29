@@ -162,7 +162,7 @@ private fun ThemePreviewCard(modifier: Modifier = Modifier) {
             Spacer(Modifier.width(10.dp))
             Text(
                 buildAnnotatedString {
-                    withStyle(SpanStyle(color = c.textPrimary)) { append("FOX-") }
+                    withStyle(SpanStyle(color = c.textPrimary)) { append("NOOR ") }
                     withStyle(SpanStyle(color = c.accent)) { append("VPN") }
                 },
                 fontSize = 22.sp, fontWeight = FontWeight.ExtraBold,

@@ -321,7 +321,7 @@ fun LoginScreen(
 
                     Text(
                         text = buildAnnotatedString {
-                            withStyle(SpanStyle(color = c.textPrimary)) { append("FOX-") }
+                            withStyle(SpanStyle(color = c.textPrimary)) { append("NOOR ") }
                             withStyle(SpanStyle(color = c.accent)) { append("VPN") }
                         },
                         fontSize = 34.sp,
@@ -355,7 +355,7 @@ fun LoginScreen(
                         Column(modifier = Modifier.collapsible { heroExpand }) {
                                 Spacer(Modifier.height(6.dp))
                                 Text(
-                                    tr("Type the access code you received to start using Fox-VPN."),
+                                    tr("Type the access code you received to start using Noor VPN."),
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = c.textSecondary,
                                 )

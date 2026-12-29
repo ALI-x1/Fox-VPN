@@ -583,7 +583,7 @@ fun SettingsScreen(
             confirmLabel = tr("Open settings"),
         ) {
             Text(
-                text = tr("Android's own kill switch blocks all traffic if the VPN drops, so nothing leaks. In the VPN settings, tap the gear next to Fox-VPN and turn on \"Always-on VPN\" and \"Block connections without VPN\"."),
+                text = tr("Android's own kill switch blocks all traffic if the VPN drops, so nothing leaks. In the VPN settings, tap the gear next to Noor VPN and turn on \"Always-on VPN\" and \"Block connections without VPN\"."),
                 color = c.textSecondary,
                 style = MaterialTheme.typography.bodyMedium,
             )
@@ -1743,7 +1743,7 @@ private fun SignOutConfirmDialog(
         },
         text = {
             Text(
-                tr("You'll need to sign in again with your Firefox account to use FoxyVPN."),
+                tr("You'll need to sign in again with your Firefox account to use Noor VPN."),
                 style = MaterialTheme.typography.bodyMedium,
                 color = c.textSecondary,
             )

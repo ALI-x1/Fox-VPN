@@ -845,6 +845,14 @@ fun ServerListScreen(
         )
     }
 
+    var listShown by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { listShown = true }
+    val listIn = androidx.compose.animation.core.animateFloatAsState(
+        targetValue = if (listShown) 1f else 0f,
+        animationSpec = androidx.compose.animation.core.tween(420, delayMillis = 120, easing = androidx.compose.animation.core.FastOutSlowInEasing),
+        label = "list-in",
+    )
+
     Scaffold(containerColor = Color.Transparent) { padding ->
         Box(
             modifier = Modifier
@@ -954,11 +962,17 @@ fun ServerListScreen(
                                 Text(tr("Retry"), color = c.accent, fontWeight = FontWeight.SemiBold)
                             }
                         }
+                        // اولین نمایش لیست: کارت‌ها آروم بالا می‌آن و ظاهر می‌شن
                         else -> LazyColumn(
                             state = listState,
                             modifier = Modifier
                                 .fillMaxSize()
-                                .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+                                .graphicsLayer {
+                                    compositingStrategy = CompositingStrategy.Offscreen
+                                    val p = listIn.value
+                                    alpha = p
+                                    translationY = (1f - p) * 36.dp.toPx()
+                                }
                                 .drawWithContent {
                                     drawContent()
                                     // محو نرم لبه‌ی بالا: کارت‌ها زیر چیپ‌ها با خط بریده تموم نشن
