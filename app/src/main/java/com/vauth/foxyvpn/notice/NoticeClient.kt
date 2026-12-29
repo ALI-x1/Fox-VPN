@@ -320,7 +320,7 @@ object NoticeClient {
         }
         val u = r.update
         if (u != null && u.versionCode > p.getInt("upd_notified", 0)) {
-            if (canNotify && (u.force || u.mode != "window")) post(c, 99, tr("New version available"), if (u.versionName.isNotBlank()) tr("Fox-VPN") + " " + u.versionName else tr("Tap to update"))
+            if (canNotify && (u.force || u.mode != "window")) post(c, 99, tr("New version available"), if (u.versionName.isNotBlank()) tr("Noor VPN") + " " + u.versionName else tr("Tap to update"))
             p.edit().putInt("upd_notified", u.versionCode).apply()
         }
     }
