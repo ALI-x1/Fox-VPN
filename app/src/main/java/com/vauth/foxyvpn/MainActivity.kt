@@ -51,7 +51,7 @@ class MainActivity : ComponentActivity() {
 
             Toast.makeText(
                 this,
-                tr("Fox-VPN needs Android's VPN permission to tunnel this device's traffic. Proxy-only mode in Settings works without it."),
+                tr("Noor VPN needs Android's VPN permission to tunnel this device's traffic. Proxy-only mode in Settings works without it."),
                 Toast.LENGTH_LONG,
             ).show()
         }
