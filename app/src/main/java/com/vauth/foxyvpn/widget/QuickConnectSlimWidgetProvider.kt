@@ -107,7 +107,7 @@ class QuickConnectSlimWidgetProvider : AppWidgetProvider() {
                 views.setTextColor(R.id.widget_action_text, Color.WHITE)
             }
 
-            views.setContentDescription(R.id.widget_root, "Fox-VPN, $title, $subtitle")
+            views.setContentDescription(R.id.widget_root, "Noor VPN, $title, $subtitle")
             manager.updateAppWidget(ids, views)
         }
     }

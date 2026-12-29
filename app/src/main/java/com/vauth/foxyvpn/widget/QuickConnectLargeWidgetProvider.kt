@@ -154,7 +154,7 @@ class QuickConnectLargeWidgetProvider : AppWidgetProvider() {
             views.setTextViewText(R.id.widget_secondary_text, tr("Change server"))
             views.setTextColor(R.id.widget_secondary_text, c.textPrimary)
 
-            views.setContentDescription(R.id.widget_root, "Fox-VPN, $statusText, $countryName")
+            views.setContentDescription(R.id.widget_root, "Noor VPN, $statusText, $countryName")
             manager.updateAppWidget(ids, views)
         }
     }

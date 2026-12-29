@@ -77,7 +77,7 @@ class QuickConnectWidgetProvider : AppWidgetProvider() {
             views.setInt(R.id.widget_ring, "setColorFilter", look.ring)
             views.setInt(R.id.widget_button, "setColorFilter", look.icon)
             views.setViewVisibility(R.id.widget_gloss, if (look.gloss) View.VISIBLE else View.GONE)
-            views.setContentDescription(R.id.widget_root, "Fox-VPN, ${look.label}")
+            views.setContentDescription(R.id.widget_root, "Noor VPN, ${look.label}")
 
             // یک تماس برای همه‌ی ویجت‌های دایره‌ای روی صفحه
             appWidgetManager.updateAppWidget(appWidgetIds, views)
