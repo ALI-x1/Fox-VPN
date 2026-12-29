@@ -1,5 +1,12 @@
 package com.vauth.foxyvpn.ui.navigation
 
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.collectAsState
@@ -92,7 +99,30 @@ fun FoxyNavGraph(
         onOpenServersHandled()
     }
 
-    NavHost(navController = navController, startDestination = startDestination) {
+    // گذار صفحه‌ها: فقط جابه‌جایی (کار GPU، بدون لایه‌ی شفافیت) تا هاله‌ها نپرن و روی گوشی ضعیف هم نرم باشه.
+    // صفحه‌ی جدید کامل می‌آد رو، صفحه‌ی زیری آروم (یک‌چهارم) کنار می‌ره؛ برگشت برعکس. صفحه‌های شروع برنامه محو می‌شن.
+    val slide = tween<androidx.compose.ui.unit.IntOffset>(300, easing = FastOutSlowInEasing)
+    val intro = setOf(FoxyRoutes.LANGUAGE, FoxyRoutes.THEME_SETUP, FoxyRoutes.SPLASH, FoxyRoutes.LOGIN, FoxyRoutes.WELCOME, FoxyRoutes.UPGRADED)
+    NavHost(
+        navController = navController,
+        startDestination = startDestination,
+        enterTransition = {
+            if (initialState.destination.route in intro || targetState.destination.route in intro) fadeIn(tween(320))
+            else slideInHorizontally(slide) { it }
+        },
+        exitTransition = {
+            if (initialState.destination.route in intro || targetState.destination.route in intro) fadeOut(tween(320))
+            else slideOutHorizontally(slide) { -it / 4 }
+        },
+        popEnterTransition = {
+            if (initialState.destination.route in intro || targetState.destination.route in intro) fadeIn(tween(320))
+            else slideInHorizontally(slide) { -it / 4 }
+        },
+        popExitTransition = {
+            if (initialState.destination.route in intro || targetState.destination.route in intro) fadeOut(tween(320))
+            else slideOutHorizontally(slide) { it }
+        },
+    ) {
         composable(FoxyRoutes.LANGUAGE) {
             LanguageScreen(
                 onConfirm = { choice ->
@@ -159,18 +189,7 @@ fun FoxyNavGraph(
                 onContinue = { navController.popBackStack(FoxyRoutes.HOME, false) },
             )
         }
-        composable(
-            FoxyRoutes.HOME,
-            // رفت‌وبرگشت تنظیمات: بدون fade روی هوم؛ وگرنه هوم کند محو/ظاهر می‌شد و برگشت لگ داشت
-            exitTransition = {
-                if (targetState.destination.route == FoxyRoutes.SETTINGS) androidx.compose.animation.ExitTransition.None
-                else androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(700))
-            },
-            popEnterTransition = {
-                if (initialState.destination.route == FoxyRoutes.SETTINGS) androidx.compose.animation.EnterTransition.None
-                else androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(700))
-            },
-        ) {
+        composable(FoxyRoutes.HOME) {
             // بعد از ورود به حساب (رسیدن به صفحه‌ی اصلی) یک بار اجازه‌ی نوتیفیکیشن پرسیده می‌شه
             LaunchedEffect(Unit) { onHomeShown() }
             // ارتقا از ربات (ادمین پلن کد رو عوض کرده): با اولین به‌روزرسانی وضعیت، صفحه‌ی تبریک نشون داده می‌شه
@@ -263,14 +282,7 @@ fun FoxyNavGraph(
                 onBack = { navController.popBackStack() },
             )
         }
-        composable(
-            FoxyRoutes.SETTINGS,
-            // اسلایدِ کامل (فقط translation = کار GPU، بدون لایه‌ی شفافیت): هاله‌ها نمی‌پرن و صفحه یهو غیب/ظاهر نمی‌شه
-            enterTransition = { androidx.compose.animation.slideInHorizontally(androidx.compose.animation.core.tween(280, easing = androidx.compose.animation.core.FastOutSlowInEasing)) { it } },
-            exitTransition = { androidx.compose.animation.ExitTransition.None },
-            popEnterTransition = { androidx.compose.animation.EnterTransition.None },
-            popExitTransition = { androidx.compose.animation.slideOutHorizontally(androidx.compose.animation.core.tween(240, easing = androidx.compose.animation.core.FastOutSlowInEasing)) { it } },
-        ) {
+        composable(FoxyRoutes.SETTINGS) {
             SettingsScreen(
                 settingsStore = app.settingsStore,
                 themeController = themeController,
