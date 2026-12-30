@@ -154,7 +154,7 @@ internal val FA_STRINGS: Map<String, String> = mapOf(
     "Buy" to "خرید",
     "Protection" to "محافظت",
     "Exit check and MTU" to "بررسی خروج و MTU",
-    "MTU (1280\u20139000, empty = 1400)" to "MTU (۱۲۸۰ تا ۹۰۰۰، خالی = ۱۴۰۰)",
+    "MTU (1280\u20139000, empty = 1500)" to "MTU (۱۲۸۰ تا ۹۰۰۰، خالی = ۱۵۰۰)",
     "Lower it (e.g. 1280) if some sites or apps hang while connected." to "اگر وقتی وصلی بعضی سایت‌ها یا برنامه‌ها گیر می‌کنن، کمترش کن (مثلاً ۱۲۸۰).",
     "Turn on auto-connect?" to "وصل‌شدن خودکار روشن شود؟",
     "The VPN will connect by itself whenever the app opens. Turn it on?" to "هر بار که برنامه باز شود، VPN خودش وصل می‌شود. روشن شود؟",
