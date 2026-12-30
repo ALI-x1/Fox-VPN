@@ -25,6 +25,11 @@ enum class ThemePalette(
     val darkPreviewText: Color? = null,
     val darkPreviewSub: Color? = null,
 ) {
+    NOOR(
+        "نور", "طلوع طلایی", null,
+        Color(0xFFF7A51C), Color(0xFFFFFCF3), Color(0xFF241B05), Color(0xFF7A6A45),
+        Color(0xFF1C170C), Color(0xFFFBF5E6), Color(0xFFB5A88A)
+    ),
     ORANGE_WHITE(
         "نارنجی و سفید", "روشن و مینیمال", null,
         Color(0xFFF59E0B), Color(0xFFFFF8EE), Color(0xFF2B1D10), Color(0xFF8A7560),
@@ -123,12 +128,12 @@ enum class ThemePalette(
     /** آیا این تم هم روشن و هم تیره داره (و کلید لایت/دارک روش اثر می‌ذاره)؟ */
     val supportsLightDark: Boolean get() = fixedDark == null
 
-    /** ۵ تم اولِ لیست برای همه آزاده؛ بقیه فقط Pro و Max. */
-    val isFree: Boolean get() = ordinal < 5
+    /** ۶ تم اولِ لیست برای همه آزاده؛ بقیه فقط Pro و Max. */
+    val isFree: Boolean get() = ordinal < 6
 
     companion object {
         fun fromName(name: String?): ThemePalette =
-            values().firstOrNull { it.name == name } ?: ORANGE_WHITE
+            values().firstOrNull { it.name == name } ?: NOOR
     }
 }
 
@@ -570,7 +575,8 @@ fun ThemePalette.spec(dark: Boolean): FoxThemeSpec = when (this) {
     ThemePalette.LIME_FRESH,
     ThemePalette.FUCHSIA_POP,
     ThemePalette.CORAL_SUNSET,
-    ThemePalette.GRAPHITE_MONO -> dualSpec(this, dark)
+    ThemePalette.GRAPHITE_MONO,
+    ThemePalette.NOOR -> dualSpec(this, dark)
 
     ThemePalette.BLUE_VIOLET -> FoxThemeSpec(
         BlueScheme, BlueExtras,

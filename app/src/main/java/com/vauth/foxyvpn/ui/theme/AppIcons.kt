@@ -69,7 +69,7 @@ enum class AppIcon(
     val fg: Int,
     val zoom: Float,
 ) {
-    DEFAULT("IconDefault", "Default", Color(0xFFFFB34D), Color(0xFFE86A10), R.drawable.ic_launcher_logo, 1.15f),
+    DEFAULT("IconDefault", "Default", Color(0xFF14244E), Color(0xFF070B18), R.drawable.ic_launcher_logo, 1.4f),
     BLUE("IconBlue", "Blue", Color(0xFF00041B), Color(0xFF00041B), R.drawable.ic_launcher_fg_blue, 1.4f),
     GOLD("IconGold", "Gold", Color(0xFF110A01), Color(0xFF110A01), R.drawable.ic_launcher_fg_gold, 1.4f),
     SILVER("IconSilver", "Silver", Color(0xFF0A0A0B), Color(0xFF0A0A0B), R.drawable.ic_launcher_fg_silver, 1.4f),
