@@ -1261,7 +1261,10 @@ private fun ConnectButton(
                         else -> tr("Connect")
                     }
                     Image(
-                        painter = painterResource(id = R.drawable.ic_noor_sun),
+                        // روی تم روشن نسخه‌ی بدون هاله‌ی تیره
+                        painter = painterResource(
+                            id = if (c.bgTop.luminance() < 0.5f) R.drawable.ic_noor_sun else R.drawable.ic_noor_sun_light,
+                        ),
                         contentDescription = sunDescription,
                         colorFilter = sunFilter(lit.value, dim = if (c.bgTop.luminance() < 0.5f) 0.85f else 0.55f),
                         modifier = Modifier
