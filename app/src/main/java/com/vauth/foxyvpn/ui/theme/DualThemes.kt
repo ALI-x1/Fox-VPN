@@ -97,26 +97,12 @@ private fun dualExtras(p: ThemePalette, dark: Boolean): FoxExtras = when (p) {
             0xFFFF6B4A, 0xFF0EA5E9, 0xFFFFFFFF, 0xFFFFD2C6)
     }
 
-    ThemePalette.NOOR -> if (dark) {
-        x(0xFF0D0B07, 0xFF1C170C, 0xCC241E12, 0x44F7B32B, 0xFF2C2415,
-            0xFFFBF5E6, 0xFFB5A88A, 0xFFF7A51C, 0xFFFFD36B, 0xFFFFCF5C,
-            0xFFF7B32B, 0xFF38BDF8, 0xFF4A3A17, 0xFF1E1809)
-    } else {
-        x(0xFFFFFCF3, 0xFFF6ECD3, 0xB3FFFFFF, 0x33B8860B, 0xFFFBF4E2,
-            0xFF241B05, 0xFF7A6A45, 0xFFC98A00, 0xFFF2C14E, 0xFF7A5200,
-            0xFFC98A00, 0xFF0EA5E9, 0xFFFFFFFF, 0xFFF0E1BA)
-    }
-
     // طلوع: رنگ‌های خود لوگو
-    ThemePalette.DAWN -> if (dark) {
+    // فقط تیره
+    ThemePalette.DAWN ->
         x(0xFF0A1430, 0xFF050914, 0xCC101C3D, 0x44F7A51C, 0xFF162349,
             0xFFFFFFFF, 0xFF9FAED6, 0xFFF7A51C, 0xFFFFD36B, 0xFFFFC24D,
             0xFFF7A51C, 0xFF5AA9FF, 0xFF1B2C5E, 0xFF0A1430)
-    } else {
-        x(0xFFF7F9FF, 0xFFE4EAF8, 0xB3FFFFFF, 0x331B2C5E, 0xFFEEF2FC,
-            0xFF0A1430, 0xFF5A6788, 0xFFD98E04, 0xFFF7B93E, 0xFF8A5600,
-            0xFFD98E04, 0xFF2563EB, 0xFFFFFFFF, 0xFFDCE4F7)
-    }
 
     // GRAPHITE_MONO (و هر مقدار دیگر که اینجا نیاید)
     else -> if (dark) {

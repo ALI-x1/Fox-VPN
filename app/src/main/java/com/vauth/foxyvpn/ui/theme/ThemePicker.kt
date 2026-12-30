@@ -51,8 +51,7 @@ import com.vauth.foxyvpn.i18n.tr
 
 // نام انگلیسی تم‌ها (وقتی زبان برنامه فارسی نیست)
 private fun ThemePalette.displayTitle(): String = if (Lang.isFa) title else when (this) {
-    ThemePalette.NOOR -> "Noor"
-    ThemePalette.DAWN -> "Dawn"
+    ThemePalette.DAWN -> "Noor"
     ThemePalette.ORANGE_WHITE -> "Orange & White"
     ThemePalette.OCEAN_BLUE -> "Ocean Blue"
     ThemePalette.LIME_FRESH -> "Fresh Lime"
@@ -78,8 +77,7 @@ private fun ThemePalette.displayTitle(): String = if (Lang.isFa) title else when
 }
 
 private fun ThemePalette.displaySubtitle(): String = if (Lang.isFa) subtitle else when (this) {
-    ThemePalette.NOOR -> "Golden sunrise"
-    ThemePalette.DAWN -> "Navy and gold, the logo colors"
+    ThemePalette.DAWN -> "Navy and gold"
     ThemePalette.ORANGE_WHITE -> "Warm and minimal"
     ThemePalette.OCEAN_BLUE -> "Deep and calm"
     ThemePalette.LIME_FRESH -> "Fresh and energetic"
@@ -306,7 +304,7 @@ private fun PaletteCard(
                     Icon(
                         imageVector = Icons.Filled.Check,
                         contentDescription = null,
-                        tint = Color.White,
+                        tint = if (palette.swatch.luminance() > 0.55f) Color(0xFF1B1B1B) else Color.White,
                         modifier = Modifier.size(22.dp)
                     )
                 }
@@ -326,15 +324,20 @@ private fun PaletteCard(
         Spacer(Modifier.height(18.dp))
         Text(
             text = palette.displayTitle(),
-            style = MaterialTheme.typography.titleMedium,
+            style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.Bold,
             color = text,
+            maxLines = 1,
+            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
         )
         Spacer(Modifier.height(4.dp))
         Text(
             text = palette.displaySubtitle(),
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.bodySmall,
             color = sub,
+            minLines = 2,
+            maxLines = 2,
+            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
         )
     }
 }
