@@ -1244,15 +1244,31 @@ private fun ConnectButton(
                 contentAlignment = Alignment.Center
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Icon(
-                        painter = painterResource(id = R.drawable.ic_fox_mono),
-                        contentDescription = when {
-                            connecting -> tr("Connecting…")
-                            connected -> tr("Disconnect")
-                            else -> tr("Connect")
-                        },
-                        tint = logoTint,
-                        modifier = Modifier.size(size * 0.256f)
+                    // خورشید: خاموش = خاکستری و پایین؛ وصل = طلایی و بالا
+                    val lit = animateFloatAsState(
+                        targetValue = if (connected && !reconnecting) 1f else if (connecting || reconnecting) 0.55f else 0f,
+                        animationSpec = tween(900, easing = FastOutSlowInEasing),
+                        label = "sun",
+                    )
+                    val sunDescription = when {
+                        connecting -> tr("Connecting…")
+                        connected -> tr("Disconnect")
+                        else -> tr("Connect")
+                    }
+                    Image(
+                        painter = painterResource(id = R.drawable.ic_noor_sun),
+                        contentDescription = sunDescription,
+                        colorFilter = sunFilter(lit.value, dim = if (c.bgTop.luminance() < 0.5f) 0.85f else 0.55f),
+                        modifier = Modifier
+                            .size(width = size * 0.56f, height = size * 0.352f)
+                            .graphicsLayer {
+                                val l = lit.value
+                                alpha = 0.9f + 0.1f * l
+                                translationY = (1f - l) * this.size.height * 0.12f
+                                val k = 0.86f + 0.14f * l
+                                scaleX = k
+                                scaleY = k
+                            },
                     )
                     Spacer(Modifier.height(size * 0.056f))
                     Text(
@@ -1274,6 +1290,17 @@ private fun ConnectButton(
             if (animate && (connecting || reconnecting)) ConnectingArc(size = size * 0.868f, color = ringColor)
         }
     }
+}
+
+/** lit=0 خاکستریِ پررنگ (روی تم روشن تیره‌تر تا محو نشود)، lit=1 رنگ اصلی خورشید. */
+private fun sunFilter(lit: Float, dim: Float): androidx.compose.ui.graphics.ColorFilter {
+    val m = FloatArray(20)
+    val luma = floatArrayOf(0.213f, 0.715f, 0.072f)
+    for (row in 0..2) for (col in 0..2) {
+        m[row * 5 + col] = (1f - lit) * dim * luma[col] + if (row == col) lit else 0f
+    }
+    m[18] = 1f
+    return androidx.compose.ui.graphics.ColorFilter.colorMatrix(androidx.compose.ui.graphics.ColorMatrix(m))
 }
 
 @Composable
