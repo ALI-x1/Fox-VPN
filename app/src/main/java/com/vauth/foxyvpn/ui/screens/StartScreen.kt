@@ -88,7 +88,7 @@ fun StartScreen(
             if (loading) {
                 CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.5.dp, color = Color(0xFF0A1430))
             } else {
-                Text(tr("Get started"), fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                Text("Get started | \u0634\u0631\u0648\u0639 \u06a9\u0646\u06cc\u0645", maxLines = 1, fontSize = 18.sp, fontWeight = FontWeight.Bold)
             }
         }
         Spacer(Modifier.height(6.dp))
