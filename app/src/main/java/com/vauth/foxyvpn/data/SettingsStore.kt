@@ -94,7 +94,7 @@ class SettingsStore(context: Context) {
             prefs.edit().putString(KEY_CUSTOM_EDGE_ADDRESS, normalized).apply()
         }
 
-    /** MTU تونل؛ پیش‌فرض ۱۴۰۰ (تعادل خوب بین سرعت و سازگاری). */
+    /** MTU تونل؛ پیش‌فرض ۱۵۰۰ (تعادل خوب بین سرعت و سازگاری). */
     var customMtu: Int
         get() = prefs.getInt(KEY_CUSTOM_MTU, DEFAULT_MTU).coerceIn(MIN_MTU, MAX_MTU)
         set(value) { prefs.edit().putInt(KEY_CUSTOM_MTU, value.coerceIn(MIN_MTU, MAX_MTU)).apply() }
@@ -220,7 +220,7 @@ class SettingsStore(context: Context) {
         private const val KEY_CUSTOM_MTU = "custom_mtu"
         private const val KEY_AD_BLOCK = "ad_block"
         private const val KEY_AD_LEVEL = "ad_block_level"
-        const val DEFAULT_MTU = 1400
+        const val DEFAULT_MTU = 1500
         const val MIN_MTU = 1280
         const val MAX_MTU = 9000
         private const val KEY_CUSTOM_EDGE_ADDRESS = "custom_edge_address"
