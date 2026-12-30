@@ -479,6 +479,8 @@ internal val FA_STRINGS: Map<String, String> = mapOf(
     "Tap to copy" to "برای کپی بزنید",
     "Great!" to "عالیه!",
     "New version available" to "نسخه‌ی جدید منتشر شد",
+    "Get started" to "شروع",
+    "I have an access code" to "کد دسترسی دارم",
     "Noor VPN" to "Noor VPN",
     "Tap to update" to "برای به‌روزرسانی بزنید",
     "Update required" to "به‌روزرسانی لازم است",
