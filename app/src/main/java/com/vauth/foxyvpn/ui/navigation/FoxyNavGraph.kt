@@ -87,15 +87,17 @@ fun FoxyNavGraph(
     // scope سطح NavGraph؛ بعد از برگشت از صفحه‌ی سرورها هم زنده می‌مونه (scope خود صفحه لغو می‌شد)
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
-    // اولین اجرا: اول انتخاب زبان، بعد بقیه‌ی مسیر
-    val startDestination = remember { if (Lang.hasChosen(context)) FoxyRoutes.SPLASH else FoxyRoutes.LANGUAGE }
+    // اولین اجرا: اول صفحه‌ی شروع، بعد زبان و تم
+    val startDestination = FoxyRoutes.SPLASH
+    // بعد از ورود: بار اول زبان (و بعدش تم)، دفعه‌های بعد مستقیم صفحه‌ی اصلی
+    fun afterSignIn() = if (Lang.hasChosen(context)) FoxyRoutes.HOME else FoxyRoutes.LANGUAGE
 
     // لیست سرورها بعد از Splash باز می‌شه؛ اگه هنوز وارد نشده‌اید (Login) درخواست نادیده گرفته می‌شه
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
     LaunchedEffect(openServersRequest, currentRoute) {
         if (!openServersRequest || currentRoute == null || currentRoute == FoxyRoutes.SPLASH) return@LaunchedEffect
-        if (currentRoute != FoxyRoutes.LOGIN && currentRoute != FoxyRoutes.LOGIN_CODE && currentRoute != FoxyRoutes.SERVERS && currentRoute != FoxyRoutes.LANGUAGE) {
+        if (currentRoute != FoxyRoutes.LOGIN && currentRoute != FoxyRoutes.LOGIN_CODE && currentRoute != FoxyRoutes.SERVERS && currentRoute != FoxyRoutes.LANGUAGE && currentRoute != FoxyRoutes.THEME_SETUP) {
             navController.navigate(FoxyRoutes.SERVERS) { popUpTo(FoxyRoutes.HOME) }
         }
         onOpenServersHandled()
@@ -146,7 +148,7 @@ fun FoxyNavGraph(
             ThemeSetupScreen(
                 themeController = themeController,
                 onContinue = {
-                    navController.navigate(FoxyRoutes.SPLASH) { popUpTo(FoxyRoutes.THEME_SETUP) { inclusive = true } }
+                    navController.navigate(FoxyRoutes.HOME) { popUpTo(FoxyRoutes.THEME_SETUP) { inclusive = true } }
                 },
             )
         }
@@ -154,7 +156,7 @@ fun FoxyNavGraph(
             SplashScreen(
                 authRepository = app.authRepository,
                 onSignedIn = {
-                    navController.navigate(FoxyRoutes.HOME) { popUpTo(FoxyRoutes.SPLASH) { inclusive = true } }
+                    navController.navigate(afterSignIn()) { popUpTo(FoxyRoutes.SPLASH) { inclusive = true } }
                 },
                 onNeedsLogin = {
                     navController.navigate(FoxyRoutes.LOGIN) { popUpTo(FoxyRoutes.SPLASH) { inclusive = true } }
@@ -165,7 +167,7 @@ fun FoxyNavGraph(
             StartScreen(
                 authRepository = app.authRepository,
                 onSignedIn = {
-                    navController.navigate(FoxyRoutes.HOME) { popUpTo(FoxyRoutes.LOGIN) { inclusive = true } }
+                    navController.navigate(afterSignIn()) { popUpTo(FoxyRoutes.LOGIN) { inclusive = true } }
                 },
                 onHaveCode = { navController.navigate(FoxyRoutes.LOGIN_CODE) },
             )
@@ -174,7 +176,7 @@ fun FoxyNavGraph(
             LoginScreen(
                 authRepository = app.authRepository,
                 onSignedIn = {
-                    navController.navigate(FoxyRoutes.HOME) { popUpTo(FoxyRoutes.LOGIN) { inclusive = true } }
+                    navController.navigate(afterSignIn()) { popUpTo(FoxyRoutes.LOGIN) { inclusive = true } }
                 },
                 onOpenSupport = { navController.navigate(FoxyRoutes.SUPPORT) },
             )
