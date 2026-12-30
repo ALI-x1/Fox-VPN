@@ -2311,7 +2311,7 @@ private fun MtuPickerDialog(
         OutlinedTextField(
             value = text,
             onValueChange = { text = it.filter(Char::isDigit).take(4) },
-            label = { Text(tr("MTU (1280–9000, empty = 1400)")) },
+            label = { Text(tr("MTU (1280–9000, empty = 1500)")) },
             singleLine = true,
             isError = text.isNotBlank() && !isValid,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),

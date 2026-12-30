@@ -781,19 +781,11 @@ fun HomeScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Row(modifier = Modifier.weight(1f, fill = false), verticalAlignment = Alignment.CenterVertically) {
-                            Box {
-                                Image(
-                                    painter = painterResource(id = R.drawable.ic_fox_logo),
-                                    contentDescription = null,
-                                    modifier = Modifier.size(42.dp)
-                                )
-                                StatusDot(
-                                    color = ringColor,
-                                    border = c.bgTop,
-                                    breathing = isForeground && (state == ConnectionState.CONNECTING || reconnecting),
-                                    modifier = Modifier.align(Alignment.BottomEnd),
-                                )
-                            }
+                            Image(
+                                painter = painterResource(id = R.drawable.ic_fox_logo),
+                                contentDescription = null,
+                                modifier = Modifier.size(42.dp)
+                            )
                             Spacer(Modifier.width(12.dp))
                             Column {
                                 Text(
@@ -974,7 +966,19 @@ fun HomeScreen(
                                 contentAlignment = Alignment.Center
                             ) {
                                 // با عوض شدن کشور، پرچم نرم جایگزین می‌شه (به‌جای پرش ناگهانی)
-                                Crossfade(targetState = shownCountry, animationSpec = tween(350), label = "flag") { code ->
+                                AnimatedContent(
+                                    targetState = shownCountry,
+                                    modifier = Modifier.fillMaxSize(),
+                                    contentAlignment = Alignment.Center,
+                                    transitionSpec = {
+                                        // قبلی زود و آرام محو می‌شه، جدید از همان وسط نرم بزرگ می‌شه
+                                        (fadeIn(tween(380, delayMillis = 120)) + scaleIn(tween(420, delayMillis = 120, easing = FastOutSlowInEasing), initialScale = 0.7f)) togetherWith
+                                            (fadeOut(tween(180)) + scaleOut(tween(180), targetScale = 0.85f))
+                                    },
+                                    label = "flag",
+                                ) { code ->
+                                    // هر پرچم همیشه وسط قاب خودش؛ وگرنه موقع محو‌شدن، پرچم باریک‌تر به چپ می‌چسبید
+                                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                                     val isIran = code.equals("IR", ignoreCase = true)
                                     val emoji = flagEmoji(code)
                                     when {
@@ -991,6 +995,7 @@ fun HomeScreen(
                                             tint = if (state == ConnectionState.CONNECTED) c.accent else c.textSecondary,
                                             modifier = Modifier.size(30.dp)
                                         )
+                                    }
                                     }
                                 }
                             }
@@ -1271,16 +1276,24 @@ private fun ConnectButton(
                             },
                     )
                     Spacer(Modifier.height(size * 0.056f))
+                    val label = when {
+                        connecting -> tr("CONNECTING…")
+                        connected -> tr("DISCONNECT")
+                        else -> tr("CONNECT")
+                    }
+                    // اگر باز هم جا نشد (فونت یا زبان دیگر)، خودش کوچک می‌شود
+                    var fit by remember(label) { mutableStateOf(1f) }
+                    val density = androidx.compose.ui.platform.LocalDensity.current
                     Text(
-                        text = when {
-                            connecting -> tr("CONNECTING…")
-                            connected -> tr("DISCONNECT")
-                            else -> tr("CONNECT")
-                        },
+                        text = label,
                         maxLines = 1,
-                        fontSize = (size.value * 0.072f).sp,
+                        softWrap = false,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                        onTextLayout = { if (it.didOverflowWidth && fit > 0.6f) fit *= 0.92f },
+                        modifier = Modifier.width(size * 0.6f),
+                        fontSize = with(density) { (size * 0.064f * fit).toSp() },
                         fontWeight = FontWeight.Bold,
-                        letterSpacing = if (com.vauth.foxyvpn.i18n.Lang.isFa) 0.sp else (size.value * 0.016f).sp,
+                        letterSpacing = if (com.vauth.foxyvpn.i18n.Lang.isFa) 0.sp else with(density) { (size * 0.006f * fit).toSp() },
                         color = labelColor
                     )
                 }
@@ -1322,29 +1335,6 @@ private fun ConnectingArc(size: Dp, color: Color) {
             style = androidx.compose.ui.graphics.drawscope.Stroke(width = 4.dp.toPx(), cap = androidx.compose.ui.graphics.StrokeCap.Round),
         )
     }
-}
-
-/** دایره‌ی وضعیت کنار لوگو، با رنگ‌های خود تم؛ موقع وصل شدن نفس می‌کشه. */
-@Composable
-private fun StatusDot(color: Color, border: Color, breathing: Boolean, modifier: Modifier = Modifier) {
-    val pulse: State<Float>? = if (breathing) {
-        rememberInfiniteTransition(label = "dot").animateFloat(
-            initialValue = 0.75f,
-            targetValue = 1.2f,
-            animationSpec = infiniteRepeatable(tween(700, easing = FastOutSlowInEasing), RepeatMode.Reverse),
-            label = "dot-scale",
-        )
-    } else null
-    Box(
-        modifier
-            .size(14.dp)
-            .graphicsLayer { val k = pulse?.value ?: 1f; scaleX = k; scaleY = k }
-            .clip(CircleShape)
-            .background(border)
-            .padding(2.5.dp)
-            .clip(CircleShape)
-            .background(color)
-    )
 }
 
 /**
