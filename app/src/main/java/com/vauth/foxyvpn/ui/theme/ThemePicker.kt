@@ -52,6 +52,7 @@ import com.vauth.foxyvpn.i18n.tr
 // نام انگلیسی تم‌ها (وقتی زبان برنامه فارسی نیست)
 private fun ThemePalette.displayTitle(): String = if (Lang.isFa) title else when (this) {
     ThemePalette.NOOR -> "Noor"
+    ThemePalette.DAWN -> "Dawn"
     ThemePalette.ORANGE_WHITE -> "Orange & White"
     ThemePalette.OCEAN_BLUE -> "Ocean Blue"
     ThemePalette.LIME_FRESH -> "Fresh Lime"
@@ -78,6 +79,7 @@ private fun ThemePalette.displayTitle(): String = if (Lang.isFa) title else when
 
 private fun ThemePalette.displaySubtitle(): String = if (Lang.isFa) subtitle else when (this) {
     ThemePalette.NOOR -> "Golden sunrise"
+    ThemePalette.DAWN -> "Navy and gold, the logo colors"
     ThemePalette.ORANGE_WHITE -> "Warm and minimal"
     ThemePalette.OCEAN_BLUE -> "Deep and calm"
     ThemePalette.LIME_FRESH -> "Fresh and energetic"
