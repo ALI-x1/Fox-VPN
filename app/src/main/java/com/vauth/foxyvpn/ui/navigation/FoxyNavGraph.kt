@@ -38,6 +38,7 @@ import com.vauth.foxyvpn.ui.screens.ServerListScreen
 import com.vauth.foxyvpn.ui.screens.PlansScreen
 import com.vauth.foxyvpn.ui.screens.SettingsScreen
 import com.vauth.foxyvpn.ui.screens.SplashScreen
+import com.vauth.foxyvpn.ui.screens.StartScreen
 import com.vauth.foxyvpn.ui.screens.SupportScreen
 import com.vauth.foxyvpn.ui.screens.PurchaseScreen
 import com.vauth.foxyvpn.ui.screens.ThemeSetupScreen
@@ -56,6 +57,7 @@ object FoxyRoutes {
     const val LANGUAGE = "language"
     const val THEME_SETUP = "theme_setup"
     const val SPLASH = "splash"
+    const val LOGIN_CODE = "login_code"
     const val LOGIN = "login"
     const val WELCOME = "welcome"
     const val UPGRADED = "upgraded"
@@ -93,7 +95,7 @@ fun FoxyNavGraph(
     val currentRoute = backStackEntry?.destination?.route
     LaunchedEffect(openServersRequest, currentRoute) {
         if (!openServersRequest || currentRoute == null || currentRoute == FoxyRoutes.SPLASH) return@LaunchedEffect
-        if (currentRoute != FoxyRoutes.LOGIN && currentRoute != FoxyRoutes.SERVERS && currentRoute != FoxyRoutes.LANGUAGE) {
+        if (currentRoute != FoxyRoutes.LOGIN && currentRoute != FoxyRoutes.LOGIN_CODE && currentRoute != FoxyRoutes.SERVERS && currentRoute != FoxyRoutes.LANGUAGE) {
             navController.navigate(FoxyRoutes.SERVERS) { popUpTo(FoxyRoutes.HOME) }
         }
         onOpenServersHandled()
@@ -102,7 +104,7 @@ fun FoxyNavGraph(
     // گذار صفحه‌ها: فقط جابه‌جایی (کار GPU، بدون لایه‌ی شفافیت) تا هاله‌ها نپرن و روی گوشی ضعیف هم نرم باشه.
     // صفحه‌ی جدید کامل می‌آد رو، صفحه‌ی زیری آروم (یک‌چهارم) کنار می‌ره؛ برگشت برعکس. صفحه‌های شروع برنامه محو می‌شن.
     val slide = tween<androidx.compose.ui.unit.IntOffset>(300, easing = FastOutSlowInEasing)
-    val intro = setOf(FoxyRoutes.LANGUAGE, FoxyRoutes.THEME_SETUP, FoxyRoutes.SPLASH, FoxyRoutes.LOGIN, FoxyRoutes.WELCOME, FoxyRoutes.UPGRADED)
+    val intro = setOf(FoxyRoutes.LANGUAGE, FoxyRoutes.THEME_SETUP, FoxyRoutes.SPLASH, FoxyRoutes.LOGIN, FoxyRoutes.LOGIN_CODE, FoxyRoutes.WELCOME, FoxyRoutes.UPGRADED)
     NavHost(
         navController = navController,
         startDestination = startDestination,
@@ -160,10 +162,19 @@ fun FoxyNavGraph(
             )
         }
         composable(FoxyRoutes.LOGIN) {
+            StartScreen(
+                authRepository = app.authRepository,
+                onSignedIn = {
+                    navController.navigate(FoxyRoutes.HOME) { popUpTo(FoxyRoutes.LOGIN) { inclusive = true } }
+                },
+                onHaveCode = { navController.navigate(FoxyRoutes.LOGIN_CODE) },
+            )
+        }
+        composable(FoxyRoutes.LOGIN_CODE) {
             LoginScreen(
                 authRepository = app.authRepository,
                 onSignedIn = {
-                    navController.navigate(FoxyRoutes.WELCOME) { popUpTo(FoxyRoutes.LOGIN) { inclusive = true } }
+                    navController.navigate(FoxyRoutes.HOME) { popUpTo(FoxyRoutes.LOGIN) { inclusive = true } }
                 },
                 onOpenSupport = { navController.navigate(FoxyRoutes.SUPPORT) },
             )
