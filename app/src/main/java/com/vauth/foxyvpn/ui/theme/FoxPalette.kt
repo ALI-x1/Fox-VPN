@@ -574,7 +574,8 @@ fun ThemePalette.spec(dark: Boolean): FoxThemeSpec = when (this) {
     ThemePalette.LIME_FRESH,
     ThemePalette.FUCHSIA_POP,
     ThemePalette.CORAL_SUNSET,
-    ThemePalette.GRAPHITE_MONO,
+    ThemePalette.GRAPHITE_MONO -> dualSpec(this, dark)
+
     ThemePalette.DAWN -> dualSpec(this, true)
 
     ThemePalette.BLUE_VIOLET -> FoxThemeSpec(
