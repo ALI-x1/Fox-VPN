@@ -41,7 +41,6 @@ import com.vauth.foxyvpn.ui.screens.SplashScreen
 import com.vauth.foxyvpn.ui.screens.StartScreen
 import com.vauth.foxyvpn.ui.screens.SupportScreen
 import com.vauth.foxyvpn.ui.screens.PurchaseScreen
-import com.vauth.foxyvpn.ui.screens.ThemeSetupScreen
 import com.vauth.foxyvpn.ui.screens.WelcomeScreen
 import com.vauth.foxyvpn.ui.theme.ThemeController
 import kotlinx.coroutines.delay
@@ -133,7 +132,7 @@ fun FoxyNavGraph(
                     Lang.setChoice(context, choice)
                     Lang.markChosen(context)
                     // بعد از زبان، یک قدم انتخاب تم (فقط اولین اجرا)
-                    navController.navigate(FoxyRoutes.THEME_SETUP) { popUpTo(FoxyRoutes.LANGUAGE) { inclusive = true } }
+                    navController.navigate(FoxyRoutes.HOME) { popUpTo(FoxyRoutes.LANGUAGE) { inclusive = true } }
                     // با زبان/جهت جدید دوباره ساخته می‌شه (بعد از رفتن به مسیر بعدی، تا وضعیت ذخیره‌شده درست باشه)
                     if (choice != AppLanguage.SYSTEM) {
                         scope.launch {
@@ -141,14 +140,6 @@ fun FoxyNavGraph(
                             context.findActivity()?.recreate()
                         }
                     }
-                },
-            )
-        }
-        composable(FoxyRoutes.THEME_SETUP) {
-            ThemeSetupScreen(
-                themeController = themeController,
-                onContinue = {
-                    navController.navigate(FoxyRoutes.HOME) { popUpTo(FoxyRoutes.THEME_SETUP) { inclusive = true } }
                 },
             )
         }
